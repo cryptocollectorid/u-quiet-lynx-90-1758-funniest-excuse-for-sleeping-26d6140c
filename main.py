@@ -18,9 +18,19 @@ import os
 ENTRY = "Sorry, I heard it in my dream as the microwave beeping, so I stayed asleep waiting for my burrito to finish cooking."
 
 
+def validate(line: str) -> str:
+    """Explicit checks (not asserts, so they survive python -O)."""
+    if "\n" in line or "\r" in line:
+        raise ValueError("entry must be a single line")
+    if not line.strip():
+        raise ValueError("entry must not be empty")
+    if len(line) > 140:
+        raise ValueError(f"entry too long: {len(line)} chars")
+    return line
+
+
 def main() -> None:
-    assert "\n" not in ENTRY, "entry must be a single line"
-    assert len(ENTRY) <= 140, f"entry too long: {len(ENTRY)} chars"
+    validate(ENTRY)
     out = "/output/entry.txt" if os.path.isdir("/output") else "./entry.txt"
     with open(out, "w", encoding="utf-8") as f:
         f.write(ENTRY + "\n")
